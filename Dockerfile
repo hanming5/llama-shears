@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
-ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0
-ARG ASPNET_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
+ARG ASPNET_IMAGE=mcr.microsoft.com/dotnet/aspnet:11.0
 
 # Shared SDK base for every build-time stage. Static layers
 # (WORKDIR, HUSKY=0 to short-circuit the post-restore git-hooks

@@ -10,7 +10,7 @@ You will need:
     - **Ollama** with at least one model pulled (e.g. `ollama pull llama3.1`).
     - Anything OpenAI-compatible — `llama-server`, vLLM, LM Studio, TabbyAPI, the real OpenAI endpoint — exposing `/v1/chat/completions` and `/v1/models`. Configure via `Providers:OpenAI:BaseUri` (and `ApiKey` if the endpoint enforces it).
 - For memory, either an Ollama embedding model (e.g. `ollama pull embeddinggemma`) **or** the bundled in-process ONNX embedder — see [Embeddings](#embeddings) below. Either works; pick what fits the deployment.
-- Either Docker (Compose path) or the .NET 10 SDK (`dotnet run` path).
+- Either Docker (Compose path) or the .NET 11 SDK (`dotnet run` path).
 
 ## Docker Compose path
 

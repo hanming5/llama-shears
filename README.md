@@ -47,7 +47,7 @@ dotnet build
 dotnet test
 ```
 
-The project targets .NET 10. The shipping host is `src/LlamaShears` (`dotnet run --project src/LlamaShears` for a local Kestrel run); configuration lives in `src/LlamaShears/appsettings.json`. Default data root is `~/.llama-shears/` — override `Paths:DataRoot` (or any of `WorkspaceRoot`, `AgentsRoot`, `TemplatesRoot`, `ContextRoot`) in configuration to relocate it.
+The project targets .NET 11. The shipping host is `src/LlamaShears` (`dotnet run --project src/LlamaShears` for a local Kestrel run); configuration lives in `src/LlamaShears/appsettings.json`. Default data root is `~/.llama-shears/` — override `Paths:DataRoot` (or any of `WorkspaceRoot`, `AgentsRoot`, `TemplatesRoot`, `ContextRoot`) in configuration to relocate it.
 
 Agents are configured by dropping `<agent-id>.json` into `<Data>/agents/`. Minimum schema:
 
