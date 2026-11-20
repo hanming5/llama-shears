@@ -19,7 +19,7 @@ RUN apt-get update \
 # source directory. Source edits then reuse this layer.
 # version.json is required by Nerdbank.GitVersioning during restore.
 FROM sdk-base AS build
-COPY --link --parents LlamaShears.slnx version.json .editorconfig **/*.csproj **/*.props **/*.targets ./
+COPY --link --parents *.slnx version.json .editorconfig **/*.csproj **/*.props **/*.targets ./
 RUN dotnet restore src/LlamaShears/LlamaShears.csproj
 COPY --link . .
 RUN dotnet publish src/LlamaShears/LlamaShears.csproj \
