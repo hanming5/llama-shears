@@ -15,30 +15,13 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends nodejs npm \
     && rm -rf /var/lib/apt/lists/*
 
-# Stage 1: collect just the files needed for `dotnet restore`. dotnet-subset
-# walks project references from the entry project and copies every csproj /
-# Directory.Build.props / Directory.Packages.props / nuget.config into a
-# minimal tree under /output. Bulk source is excluded — so the restore
-# layer below only invalidates when a project's references change, not on
-# every .cs edit. dotnet-subset is declared as a local tool in the repo
-# root manifest (dotnet-tools.json — the SDK no longer requires the
-# .config/ subfolder); restore the manifest first to make `dotnet subset`
-# available.
-FROM sdk-base AS prepare-restore-files
-COPY dotnet-tools.json ./
-RUN dotnet tool restore
-COPY . .
-RUN dotnet subset restore src/LlamaShears/LlamaShears.csproj \
-    --root-directory /src \
-    --output /output
-
-# Stage 2: restore + publish. The minimal tree from stage 1 lands first so
-# the restore layer can be cached; only after restore succeeds do we lay
-# down the full source tree for the actual build.
+# Restore from the project graph only. --parents keeps each csproj in its
+# source directory. Source edits then reuse this layer.
+# version.json is required by Nerdbank.GitVersioning during restore.
 FROM sdk-base AS build
-COPY --from=prepare-restore-files /output .
+COPY --link --parents LlamaShears.slnx version.json .editorconfig **/*.csproj **/*.props **/*.targets ./
 RUN dotnet restore src/LlamaShears/LlamaShears.csproj
-COPY . .
+COPY --link . .
 RUN dotnet publish src/LlamaShears/LlamaShears.csproj \
     -c Release \
     --no-restore \
@@ -79,10 +62,9 @@ RUN apt-get update \
     && apt-get update
 
 # Final runtime layer — drops the publish output on top of the prepared
-# base. Splitting the published bits into their own stage keeps the
-# base layer cacheable across code-only changes.
+# base. --link keeps this copy reusable when the apt layer above changes.
 FROM runtime-base AS runtime
 
-COPY --from=build /app/publish ./
+COPY --link --from=build /app/publish ./
 
 ENTRYPOINT ["dotnet", "LlamaShears.dll"]
