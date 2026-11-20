@@ -1,5 +1,6 @@
 using LlamaShears.Api.Tools.ModelContextProtocol.Compaction;
 using LlamaShears.Api.Tools.ModelContextProtocol.Cron;
+using LlamaShears.Api.Tools.ModelContextProtocol.Dice;
 using LlamaShears.Api.Tools.ModelContextProtocol.Discord;
 using LlamaShears.Api.Tools.ModelContextProtocol.Filesystem;
 using LlamaShears.Api.Tools.ModelContextProtocol.Http;
@@ -33,6 +34,7 @@ public static class ModelContextProtocolServiceCollectionExtensions
         services.AddDiscordWebhookTools();
         services.AddHttpRequestTools();
         services.AddTimerTools();
+        services.AddDiceTools();
 
         services
             .AddPathExpander()
@@ -64,7 +66,8 @@ public static class ModelContextProtocolServiceCollectionExtensions
             .WithTools<DiscordTools>()
             .WithTools<HttpTools>()
             .WithTools<SqliteTools>()
-            .WithTools<TimerTools>();
+            .WithTools<TimerTools>()
+            .WithTools<DiceTools>();
 
         return services;
     }

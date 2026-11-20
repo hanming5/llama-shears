@@ -26,7 +26,8 @@ Everything lives under [`Api/Authentication/`](../../src/LlamaShears.Api/Authent
             .WithTools<DiscordTools>()
             .WithTools<HttpTools>()
             .WithTools<SqliteTools>()
-            .WithTools<TimerTools>();
+            .WithTools<TimerTools>()
+            .WithTools<DiceTools>();
 ```
 
 Tool names follow a `<category>_<action>` convention so they group naturally in the model's tool listing:
@@ -42,6 +43,7 @@ Tool names follow a `<category>_<action>` convention so they group naturally in 
 | `subagent_run` | Spawn a one-shot child of the calling root session. See *Sub-agents* below. |
 | `context_compact` | Summarize older turns now (last six eligible kept). Same child path as automatic compaction; does not go through `/compact`. |
 | `timer_set` | Arm an in-memory one-shot timer that later wakes this session. See *Timers* below. |
+| `dice_roll` | Roll standard dice notation and return each face and the total. See *Dice* below. |
 
 The internal listener is published into the host's outbound MCP registry under the fixed name `llamashears` (see [`ModelContextProtocolServerRegistry.BuildAllKnown`](../../src/LlamaShears.Core/Tools/ModelContextProtocol/ModelContextProtocolServerRegistry.cs)). An agent that whitelists `"llamashears"` (or omits the whitelist) sees the bundled tools as `llamashears__file_read`, `llamashears__memory_store`, etc.
 
@@ -88,6 +90,15 @@ This is not a security sandbox. Agents already have `shell_run`. MCP allow/deny 
 - **Cap.** 32 pending timers per session. Prompts longer than 8192 characters are refused.
 - **Lifetime.** Host memory only. Not written to disk. A process restart drops armed timers. `cron_schedule` is the durable schedule.
 - **Auth.** An authenticated agent session is required.
+
+### Dice
+
+[`DiceTools`](../../src/LlamaShears.Api/Tools/ModelContextProtocol/Dice/DiceTools.cs) is the bundled `dice_roll` tool. It rolls standard dice notation and returns the faces.
+
+- **Notation.** One or more `NdS` groups plus optional constants: `1d20`, `d6`, `2d6+3`, `2d6+1d4-1`, `-1d4`. The count defaults to 1. `+` and `-` apply to the following die group or constant.
+- **Bounds.** Each group is 1–100 dice with 2–1000 sides. A constant is at most 1,000,000. Notation is at most 200 characters and must include at least one die.
+- **Repeats.** `times` rolls the whole expression again (default 1, maximum 20). `total` is the sum of those repeats.
+- **Randomness.** Faces come from `IRandom` (`SharedRandom` uses `Random.Shared`). Each face is an integer from 1 through the number of sides. A negative sign subtracts that group's sum; the faces themselves stay positive.
 
 ### Sub-agents
 
