@@ -3,12 +3,9 @@
 ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0
 ARG ASPNET_IMAGE=mcr.microsoft.com/dotnet/aspnet:11.0
 
-# Shared SDK base for every build-time stage. Static layers
-# (WORKDIR, HUSKY=0 to short-circuit the post-restore git-hooks
-# install target, and the apt install of node+npm needed by the
-# Api.Web BundleJs MSBuild target) live here once, so a code-only
-# rebuild reuses everything below the COPYs in the derived stages.
-FROM ${SDK_IMAGE} AS sdk-base
+# HUSKY=0 skips the post-restore git-hooks install. node+npm are for the
+# Api.Web BundleJs MSBuild target.
+FROM ${SDK_IMAGE} AS build
 WORKDIR /src
 ENV HUSKY=0
 RUN apt-get update \
@@ -18,7 +15,6 @@ RUN apt-get update \
 # Restore from the project graph only. --parents keeps each csproj in its
 # source directory. Source edits then reuse this layer.
 # version.json is required by Nerdbank.GitVersioning during restore.
-FROM sdk-base AS build
 COPY --link --parents *.slnx version.json .editorconfig **/*.csproj **/*.props **/*.targets ./
 RUN dotnet restore src/LlamaShears/LlamaShears.csproj
 COPY --link . .
