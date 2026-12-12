@@ -72,7 +72,7 @@ Webhook URLs are secrets. Put them in `.local.env`, not in agent JSON.
 [`SqliteTools`](../../src/LlamaShears.Api/Tools/ModelContextProtocol/Sqlite/SqliteTools.cs) is the bundled `sqlite_query` tool. Use it instead of `shell_run` + `sqlite3`.
 
 - **Path.** Workspace-relative (absolute paths must still resolve inside the workspace). Same write confinement as `file_write`: no `system/`, no escape, file-protection policy. Missing parent directories and the database file are created on open.
-- **SQL.** Raw statements — DDL, DML, `SELECT`, `PRAGMA`. Multiple semicolon-delimited statements run in order. When several produce result sets, the last one is returned and `rowsAffected` is aggregated across the batch.
+- **SQL.** Raw statements — DDL, DML, `SELECT`, `PRAGMA`. Multiple semicolon-delimited statements run in order; a `CREATE TRIGGER ... BEGIN ... END;` body counts as one statement. When several produce result sets, the last one is returned and `rowsAffected` is aggregated across the batch.
 - **Budget.** `maxRows` defaults to 100 and is hard-capped at 1000. The reader stops after the cap (`truncated=true`); rows are not buffered unbounded.
 - **Types.** INTEGER → JSON number, REAL → number, TEXT → string, NULL → `null`, BLOB → Base64 string.
 - **Concurrency.** Connections open `ReadWriteCreate` + shared cache, then `PRAGMA journal_mode = WAL` and `PRAGMA busy_timeout = 5000` so concurrent sub-agents wait on locks instead of failing `SQLITE_BUSY`.

@@ -165,6 +165,40 @@ public sealed class SqliteToolsTests
     }
 
     [Test]
+    public async Task KeepsTriggerBodyStatementsTogether()
+    {
+        using var temp = TempWorkspace.Create();
+        var tool = CreateTool(temp);
+
+        try
+        {
+            var result = await tool.Query(
+                "trigger.db",
+                """
+                CREATE TABLE items(id INTEGER PRIMARY KEY, name TEXT);
+                CREATE TABLE audit(item_id INTEGER, note TEXT);
+                CREATE TRIGGER items_audit AFTER INSERT ON items
+                BEGIN
+                    INSERT INTO audit VALUES (NEW.id, CASE WHEN NEW.name = 'a' THEN 'first' ELSE 'other' END);
+                    INSERT INTO audit VALUES (NEW.id, 'end');
+                END;
+                INSERT INTO items(name) VALUES ('a');
+                SELECT item_id, note FROM audit ORDER BY rowid;
+                """,
+                cancellationToken: CancellationToken.None);
+
+            await Assert.That(result.Error).IsNull();
+            await Assert.That(result.RowCount).IsEqualTo(2);
+            await Assert.That(result.Rows[0]["note"]).IsEqualTo("first");
+            await Assert.That(result.Rows[1]["note"]).IsEqualTo("end");
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+        }
+    }
+
+    [Test]
     public async Task RefusesWritesIntoSystemSubfolder()
     {
         using var temp = TempWorkspace.Create();
