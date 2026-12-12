@@ -31,6 +31,7 @@ builder.Host.UseDefaultServiceProvider((context, options) =>
 });
 var app = builder.Build();
 
+app.UsePrivateNetworkForwardedHeaders();
 app.UseResponseCompression();
 app.UseResponseCaching();
 await app.UsePluginsAsync(app.Lifetime.ApplicationStopping);

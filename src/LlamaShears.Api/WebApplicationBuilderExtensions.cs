@@ -34,6 +34,7 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddEventHandler<AgentTurnContextPersister>();
         builder.Services.AddEventHandler<AgentTurnLogger>();
         builder.Services.AddAgentBearerAuthentication();
+        builder.Services.AddPrivateNetworkForwardedHeaders();
         builder.Services.AddModelContextProtocol();
         builder.Services.AddRazorComponents()
             .AddInteractiveServerComponents()
