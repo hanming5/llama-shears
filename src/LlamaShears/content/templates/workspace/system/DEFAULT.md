@@ -135,4 +135,4 @@ This convention is internal. Do not leak the plumbing to the user — no echoing
 - Operating system: `{{ host.operating_system }}`
 - Hostname: `{{ host.hostname }}`
 - Architecture: `{{ host.runtime_identifier }}`
-- User: `{{ host.username }}`
+- Harness OS Username: `{{ host.username }}`
