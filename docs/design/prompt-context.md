@@ -63,7 +63,7 @@ The bundled prompt at [`src/LlamaShears/content/templates/workspace/system/DEFAU
 
 This block is the framework's single coherent place to inject *everything that's true right now* without having to chain it through the persistent context:
 
-- Wall-clock time (so the model knows what "now" is on this turn).
+- Wall-clock time and day of week (so the model knows what "now" is on this turn). Timezone and host environment are process-stable and are listed under **Agent** in the system prompt (`DEFAULT.md`), not in this block.
 - The current channel id.
 - An `important_message` (used today for the final-iteration "tools are gone, write text" notice).
 - Memory hits (path, first-line summary, score) returned by the per-batch RAG search. The agent reads only the first line of each matched file — authors are expected to lead the file with a meaningful one-line summary; the model can pull the full body on demand via `file_read`.
@@ -110,7 +110,6 @@ Default name is `PROMPT`. Unlike the system prompt provider, the prompt-context 
 - IMPORTANT: {{ important_message }}
 {{- end }}
 - Current date and time: {{ now }}
-- Current timezone:{{ timezone }}
 - Current day of week: {{ day_of_week }}
 {{- if channel_id }}
 - Channel: {{ channel_id }}
